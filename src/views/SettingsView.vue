@@ -130,10 +130,12 @@ const drafts = reactive<Record<number, Draft>>({})
 const isSuperAdmin = computed(() => Auth.user.value?.role === 'superadmin')
 
 const sections = computed(() =>
-  config.state.groups.map((group) => ({
-    group,
-    items: config.itemsForGroup(group.id)
-  }))
+  config.state.groups
+    .filter((group) => isSuperAdmin.value || group.name !== 'llm')
+    .map((group) => ({
+      group,
+      items: config.itemsForGroup(group.id)
+    }))
 )
 
 const valueTypeLabel = (type: API.ConfigValueType) => {
@@ -152,10 +154,7 @@ const valueTypeLabel = (type: API.ConfigValueType) => {
 const singleLineSettings = new Set([
   'SYNC_POLL_INTERVAL',
   'RECORD_ACTION_WINDOW',
-  'TAGGER_LLM_API_KEY',
-  'TAGGER_LLM_BASE_URL',
-  'TAGGER_LLM_MODEL',
-  'TAGGER_TIMEOUT',
+  'LLM_MODEL_HEALTH_CHECK_INTERVAL',
   'MESSAGE_GATEWAY_URL',
   'MESSAGE_GATEWAY_ACCOUNT',
   'MESSAGE_GATEWAY_ACCOUNT_TOKEN',
@@ -168,13 +167,13 @@ const isSingleLineSetting = (item: API.ConfigItem) => singleLineSettings.has(ite
 
 const stringInputType = (item: API.ConfigItem) => {
   if (isWriteOnly(item)) return 'password'
-  if (item.name === 'TAGGER_LLM_BASE_URL' || item.name === 'MESSAGE_GATEWAY_URL') return 'url'
+  if (item.name === 'MESSAGE_GATEWAY_URL') return 'url'
   return isSingleLineSetting(item) ? 'text' : 'textarea'
 }
 
 const settingPlaceholder = (item: API.ConfigItem) => {
   if (item.writeonly) return '请输入新值（当前值不可读取）'
-  if (item.name === 'TAGGER_TIMEOUT') return '例如 30s'
+  if (item.name === 'LLM_MODEL_HEALTH_CHECK_INTERVAL') return '例如 1m'
   if (item.name === 'MESSAGE_GATEWAY_TIMEOUT') return '例如 5s'
   if (item.name === 'MESSAGE_GATEWAY_URL') return '例如 http://message-gateway:8081'
   if (item.value_type === 'int' || item.value_type === 'double') return '请输入数值'
