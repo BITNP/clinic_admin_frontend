@@ -1,7 +1,9 @@
 <template>
   <PageWrapper title="系统设置">
     <n-space vertical :size="20">
-      <n-alert type="info" :bordered="false"> 内置配置保存后自动生效，客户端同步间隔可能需要一分钟更新。 </n-alert>
+      <n-alert type="info" :bordered="false">
+        内置配置保存后自动生效，客户端同步间隔可能需要一分钟更新。
+      </n-alert>
 
       <n-space justify="end" align="center" wrap>
         <n-button :loading="config.state.loading" @click="refresh"> 刷新 </n-button>
@@ -94,6 +96,8 @@
               </div>
             </div>
           </n-card>
+
+          <ModelPoolPanel v-if="isSuperAdmin" />
         </n-space>
       </n-spin>
     </n-space>
@@ -101,6 +105,7 @@
 </template>
 
 <script setup lang="ts">
+import ModelPoolPanel from '@/components/ModelPoolPanel.vue'
 import PageWrapper from '@/components/PageWrapper.vue'
 import { config } from '@/store'
 import type API from '@/store/api'
@@ -121,6 +126,8 @@ interface Draft {
 const message = useMessage()
 const router = useRouter()
 const drafts = reactive<Record<number, Draft>>({})
+
+const isSuperAdmin = computed(() => Auth.user.value?.role === 'superadmin')
 
 const sections = computed(() =>
   config.state.groups.map((group) => ({

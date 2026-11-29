@@ -5,10 +5,9 @@ const { test } = require('node:test')
 const vm = require('node:vm')
 const ts = require('typescript')
 
-const source = ts.transpileModule(
-  readFileSync(`${__dirname}/../src/utils/ModelOrder.ts`, 'utf8'),
-  { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }
-).outputText
+const source = ts.transpileModule(readFileSync(`${__dirname}/../src/utils/ModelOrder.ts`, 'utf8'), {
+  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 }
+}).outputText
 
 const order = {}
 vm.runInNewContext(source, { exports: order })
