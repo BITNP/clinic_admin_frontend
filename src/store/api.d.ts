@@ -208,6 +208,7 @@ namespace API {
     reasoning_effort: LlmReasoningEffort | null
     context_window: number | null
     timeout_seconds: number | null
+    last_checked_at: string | null
     api_key_set: boolean
     health: LlmHealth
   }

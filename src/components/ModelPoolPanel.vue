@@ -13,63 +13,71 @@
       style="padding: 24px 0"
     />
 
-    <n-table v-else :single-line="false" size="small">
-      <thead>
-        <tr>
-          <th>名称</th>
-          <th>接口地址</th>
-          <th>模型</th>
-          <th>推理强度</th>
-          <th>上下文</th>
-          <th>超时</th>
-          <th>连接状态</th>
-          <th>操作</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="model in models" :key="model.id">
-          <td>{{ model.name }}</td>
-          <td class="url-cell">{{ model.base_url }}</td>
-          <td>{{ model.model }}</td>
-          <td>{{ model.reasoning_effort ?? '默认' }}</td>
-          <td>{{ model.context_window ?? DEFAULT_CONTEXT_WINDOW }}</td>
-          <td>{{ model.timeout_seconds ?? DEFAULT_TIMEOUT_SECONDS }}s</td>
-          <td>
-            <n-tooltip trigger="hover">
-              <template #trigger>
-                <span class="health-cell">
-                  <span class="health-dot" :class="model.health.status" />
-                  {{ healthLabel(model.health) }}
-                </span>
-              </template>
-              <span class="health-tooltip">{{ healthTooltip(model) }}</span>
-            </n-tooltip>
-          </td>
-          <td>
-            <n-space :size="4">
-              <n-button size="tiny" :loading="store.state.checking[model.id]" @click="check(model)">
-                检测
-              </n-button>
-              <n-button size="tiny" @click="openEdit(model)">编辑</n-button>
-              <n-tooltip trigger="hover" :disabled="!isUsed(model.id)">
+    <div v-else class="table-scroll">
+      <n-table :single-line="false" size="small">
+        <thead>
+          <tr>
+            <th>名称</th>
+            <th>接口地址</th>
+            <th>模型</th>
+            <th>推理强度</th>
+            <th>上下文</th>
+            <th>超时</th>
+            <th>连接状态</th>
+            <th>最近检测</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="model in models" :key="model.id">
+            <td>{{ model.name }}</td>
+            <td class="url-cell">{{ model.base_url }}</td>
+            <td>{{ model.model }}</td>
+            <td>{{ model.reasoning_effort ?? '默认' }}</td>
+            <td>{{ model.context_window ?? DEFAULT_CONTEXT_WINDOW }}</td>
+            <td>{{ model.timeout_seconds ?? DEFAULT_TIMEOUT_SECONDS }}s</td>
+            <td>
+              <n-tooltip trigger="hover">
                 <template #trigger>
-                  <n-button
-                    size="tiny"
-                    type="error"
-                    tertiary
-                    :disabled="isUsed(model.id)"
-                    @click="remove(model)"
-                  >
-                    删除
-                  </n-button>
+                  <span class="health-cell">
+                    <span class="health-dot" :class="model.health.status" />
+                    {{ healthLabel(model.health) }}
+                  </span>
                 </template>
-                请先从下方标签模型顺序中移除该模型
+                <span class="health-tooltip">{{ healthTooltip(model) }}</span>
               </n-tooltip>
-            </n-space>
-          </td>
-        </tr>
-      </tbody>
-    </n-table>
+            </td>
+            <td class="check-cell">{{ lastCheckLabel(model) }}</td>
+            <td>
+              <n-space :size="4">
+                <n-button
+                  size="tiny"
+                  :loading="store.state.checking[model.id]"
+                  @click="check(model)"
+                >
+                  检测
+                </n-button>
+                <n-button size="tiny" @click="openEdit(model)">编辑</n-button>
+                <n-tooltip trigger="hover" :disabled="!isUsed(model.id)">
+                  <template #trigger>
+                    <n-button
+                      size="tiny"
+                      type="error"
+                      tertiary
+                      :disabled="isUsed(model.id)"
+                      @click="remove(model)"
+                    >
+                      删除
+                    </n-button>
+                  </template>
+                  请先从下方标签模型顺序中移除该模型
+                </n-tooltip>
+              </n-space>
+            </td>
+          </tr>
+        </tbody>
+      </n-table>
+    </div>
 
     <n-divider />
 
@@ -246,14 +254,13 @@ const healthLabel = (health: API.LlmHealth) => {
 }
 
 const healthTooltip = (model: API.LlmModel) => {
-  const lines = [
-    model.health.checked_at
-      ? `最近检测：${new Date(model.health.checked_at).toLocaleString()}`
-      : '尚未检测'
-  ]
+  const lines = [lastCheckLabel(model) === '—' ? '尚未检测' : `最近检测：${lastCheckLabel(model)}`]
   if (model.health.error) lines.push(model.health.error)
   return lines.join('\n')
 }
+
+const lastCheckLabel = (model: API.LlmModel) =>
+  model.last_checked_at ? new Date(model.last_checked_at).toLocaleString() : '—'
 
 const errorText = (error: unknown) => {
   const response = (error as { response?: { status?: number; data?: { error?: string } } })
@@ -396,6 +403,14 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+.table-scroll {
+  overflow-x: auto;
+}
+
+.check-cell {
+  white-space: nowrap;
+}
+
 .url-cell {
   max-width: 240px;
   overflow: hidden;

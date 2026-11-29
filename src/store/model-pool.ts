@@ -67,8 +67,8 @@ const checkModel = async (id: number) => {
   state.checking[id] = true
   try {
     const res = await Api.post<API.LlmHealth>(`/api/admin/llm/models/${id}/check`)
-    const model = modelById(id)
-    if (model) model.health = res.data
+    // Reload so the persisted last check time reaches the table.
+    await load()
     return res.data
   } finally {
     delete state.checking[id]
