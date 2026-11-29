@@ -190,6 +190,48 @@ namespace API {
     items: ConfigItem[]
   }
 
+  // /api/admin/llm
+  type LlmHealthStatus = 'unknown' | 'up' | 'down'
+  type LlmReasoningEffort = 'low' | 'medium' | 'high'
+
+  type LlmHealth = {
+    status: LlmHealthStatus
+    checked_at: string | null
+    error?: string
+  }
+
+  type LlmModel = {
+    id: number
+    name: string
+    base_url: string
+    model: string
+    reasoning_effort: LlmReasoningEffort | null
+    context_window: number | null
+    timeout_seconds: number | null
+    api_key_set: boolean
+    health: LlmHealth
+  }
+
+  type LlmPolicy = {
+    consumer: string
+    model_ids: number[]
+    active_model_id: number | null
+  }
+
+  type LlmPool = {
+    models: LlmModel[]
+    policies: LlmPolicy[]
+  }
+
+  type LlmModelInput = {
+    name: string
+    base_url: string
+    model: string
+    reasoning_effort: LlmReasoningEffort | null
+    context_window: number | null
+    timeout_seconds: number | null
+  }
+
   // /api/admin/journal
   type JournalActorType = 'staff' | 'customer' | 'system' | 'integration'
 
