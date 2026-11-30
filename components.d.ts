@@ -11,6 +11,7 @@ declare module 'vue' {
     FilterPanel: typeof import('./src/components/FilterPanel.vue')['default']
     FlexAside: typeof import('./src/components/FlexAside.vue')['default']
     HeaderBar: typeof import('./src/components/HeaderBar.vue')['default']
+    InfraStatusPanel: typeof import('./src/components/InfraStatusPanel.vue')['default']
     JournalEventDetail: typeof import('./src/components/JournalEventDetail.vue')['default']
     JournalItem: typeof import('./src/components/JournalItem.vue')['default']
     MilkdownEditor: typeof import('./src/components/MilkdownEditor.vue')['default']

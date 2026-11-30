@@ -233,6 +233,22 @@ namespace API {
     timeout_seconds: number | null
   }
 
+  // /api/admin/infrastructure
+  type InfraComponentStatus = 'up' | 'down' | 'not_configured'
+
+  type InfraComponent = {
+    status: InfraComponentStatus
+    in_use: boolean
+  }
+
+  type Infrastructure = {
+    postgres: InfraComponent
+    sqlite: InfraComponent
+    redis: InfraComponent
+    rustfs: InfraComponent
+    database_ready: boolean
+  }
+
   // /api/admin/journal
   type JournalActorType = 'staff' | 'customer' | 'system' | 'integration'
 

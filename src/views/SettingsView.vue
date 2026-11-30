@@ -97,6 +97,7 @@
             </div>
           </n-card>
 
+          <InfraStatusPanel />
           <ModelPoolPanel v-if="isSuperAdmin" />
         </n-space>
       </n-spin>
@@ -105,6 +106,7 @@
 </template>
 
 <script setup lang="ts">
+import InfraStatusPanel from '@/components/InfraStatusPanel.vue'
 import ModelPoolPanel from '@/components/ModelPoolPanel.vue'
 import PageWrapper from '@/components/PageWrapper.vue'
 import { config } from '@/store'
