@@ -1,10 +1,7 @@
 <template>
   <n-card title="数据库与基础设施状态" embedded>
     <template #header-extra>
-      <n-space :size="8" align="center">
-        <span class="updated-cell">{{ updatedLabel }}</span>
-        <n-button size="small" :loading="store.state.loading" @click="refresh">刷新</n-button>
-      </n-space>
+      <span class="updated-cell">{{ updatedLabel }}</span>
     </template>
 
     <n-empty v-if="!status" :description="emptyText" style="padding: 24px 0" />
@@ -87,7 +84,7 @@ const updatedLabel = computed(() =>
 const emptyText = computed(() =>
   store.state.loading
     ? '正在获取基础设施状态…'
-    : '暂时无法获取基础设施状态，请点击刷新重试。'
+    : '暂时无法获取基础设施状态，重新打开本页可再次尝试。'
 )
 
 const errorText = (error: unknown) => {
@@ -97,14 +94,6 @@ const errorText = (error: unknown) => {
   if (response?.status === 403) return '没有权限查看基础设施状态。'
   if (response?.status === 503) return '后端未配置基础设施状态采集器。'
   return response?.data?.error || '获取基础设施状态失败，请稍后重试。'
-}
-
-const refresh = async () => {
-  try {
-    await store.refresh()
-  } catch (error) {
-    message.error(errorText(error))
-  }
 }
 
 onMounted(async () => {

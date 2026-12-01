@@ -2,7 +2,6 @@
   <n-card title="模型池" embedded>
     <template #header-extra>
       <n-space :size="8">
-        <n-button size="small" :loading="store.state.loading" @click="refresh">刷新</n-button>
         <n-button size="small" type="primary" @click="openCreate">新增模型</n-button>
       </n-space>
     </template>
@@ -353,14 +352,6 @@ const add = async () => {
   if (addSelection.value === null) return
   await persistOrder(addModel(policy.value.model_ids, addSelection.value))
   addSelection.value = null
-}
-
-const refresh = async () => {
-  try {
-    await store.refresh()
-  } catch (error) {
-    message.error(errorText(error))
-  }
 }
 
 onMounted(async () => {
