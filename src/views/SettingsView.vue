@@ -157,6 +157,7 @@ const singleLineSettings = new Set([
   'SYNC_POLL_INTERVAL',
   'RECORD_ACTION_WINDOW',
   'LLM_MODEL_HEALTH_CHECK_INTERVAL',
+  'INFRA_CHECK_INTERVAL',
   'MESSAGE_GATEWAY_URL',
   'MESSAGE_GATEWAY_ACCOUNT',
   'MESSAGE_GATEWAY_ACCOUNT_TOKEN',
@@ -176,6 +177,7 @@ const stringInputType = (item: API.ConfigItem) => {
 const settingPlaceholder = (item: API.ConfigItem) => {
   if (item.writeonly) return '请输入新值（当前值不可读取）'
   if (item.name === 'LLM_MODEL_HEALTH_CHECK_INTERVAL') return '例如 1m'
+  if (item.name === 'INFRA_CHECK_INTERVAL') return '例如 20s'
   if (item.name === 'MESSAGE_GATEWAY_TIMEOUT') return '例如 5s'
   if (item.name === 'MESSAGE_GATEWAY_URL') return '例如 http://message-gateway:8081'
   if (item.value_type === 'int' || item.value_type === 'double') return '请输入数值'

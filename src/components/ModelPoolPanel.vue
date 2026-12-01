@@ -50,13 +50,6 @@
             <td class="check-cell">{{ lastCheckLabel(model) }}</td>
             <td>
               <n-space :size="4">
-                <n-button
-                  size="tiny"
-                  :loading="store.state.checking[model.id]"
-                  @click="check(model)"
-                >
-                  检测
-                </n-button>
                 <n-button size="tiny" @click="openEdit(model)">编辑</n-button>
                 <n-tooltip trigger="hover" :disabled="!isUsed(model.id)">
                   <template #trigger>
@@ -190,11 +183,10 @@ import modelPool, { TaggerConsumer } from '@/store/model-pool'
 import type API from '@/store/api'
 import { addModel, moveModel, removeModel } from '@/utils/ModelOrder'
 import { useMessage } from 'naive-ui'
-import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 
 const DEFAULT_CONTEXT_WINDOW = 32000
 const DEFAULT_TIMEOUT_SECONDS = 30
-const POLL_INTERVAL_MS = 20000
 
 const store = modelPool
 const message = useMessage()
@@ -335,19 +327,6 @@ const save = async () => {
   }
 }
 
-const check = async (model: API.LlmModel) => {
-  try {
-    const health = await store.checkModel(model.id)
-    if (health.status === 'up') {
-      message.success(`${model.name} 连接正常。`)
-    } else {
-      message.error(`${model.name} 连接失败：${health.error || '未知错误'}`)
-    }
-  } catch (error) {
-    message.error(errorText(error))
-  }
-}
-
 const remove = async (model: API.LlmModel) => {
   try {
     await store.deleteModel(model.id)
@@ -384,21 +363,13 @@ const refresh = async () => {
   }
 }
 
-let pollTimer: ReturnType<typeof setInterval> | undefined
-
 onMounted(async () => {
   try {
     await store.ensureLoaded()
   } catch (error) {
     message.error(errorText(error))
   }
-  pollTimer = setInterval(() => {
-    store.refresh().catch(() => undefined)
-  }, POLL_INTERVAL_MS)
-})
-
-onBeforeUnmount(() => {
-  if (pollTimer) clearInterval(pollTimer)
+  // The `model` sync counter drives later refreshes.
 })
 </script>
 

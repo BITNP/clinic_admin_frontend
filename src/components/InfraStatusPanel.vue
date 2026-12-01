@@ -71,9 +71,7 @@ import {
   usageTagType
 } from '@/utils/InfraStatus'
 import { useMessage } from 'naive-ui'
-import { computed, onBeforeUnmount, onMounted } from 'vue'
-
-const POLL_INTERVAL_MS = 20000
+import { computed, onMounted } from 'vue'
 
 const store = infra
 const message = useMessage()
@@ -83,7 +81,7 @@ const rows = computed(() => (status.value ? infraRows(status.value) : []))
 const dbReady = computed(() => status.value?.database_ready ?? false)
 
 const updatedLabel = computed(() =>
-  store.state.updatedAt ? `最近刷新 ${store.state.updatedAt.toLocaleTimeString()}` : ''
+  store.state.updatedAt ? `最近检测 ${store.state.updatedAt.toLocaleTimeString()}` : ''
 )
 
 const emptyText = computed(() =>
@@ -109,23 +107,13 @@ const refresh = async () => {
   }
 }
 
-let pollTimer: ReturnType<typeof setInterval> | undefined
-
 onMounted(async () => {
   try {
     await store.ensureLoaded()
   } catch (error) {
     message.error(errorText(error))
   }
-  // A failed poll keeps the last snapshot and stays silent; the endpoint itself
-  // reports outages as status "down", so a rejected request is transient.
-  pollTimer = setInterval(() => {
-    store.refresh().catch(() => undefined)
-  }, POLL_INTERVAL_MS)
-})
-
-onBeforeUnmount(() => {
-  if (pollTimer) clearInterval(pollTimer)
+  // The `infra` sync counter drives later refreshes.
 })
 </script>
 
