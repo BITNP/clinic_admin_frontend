@@ -22,7 +22,9 @@ const GROUP_TO_PART: Record<string, StorePart> = {
   staff: 'staff',
   announcement: 'announcements',
   config: 'config',
-  journal: 'journal'
+  journal: 'journal',
+  model: 'modelPool',
+  infra: 'infra'
 }
 
 type Counters = Record<string, number>

@@ -7,6 +7,8 @@ import announcements from './announcements'
 import workSchedules from './work-schedules'
 import config from './config'
 import journal from './journal'
+import infra from './infra'
+import modelPool from './model-pool'
 
 // Domain modules that own reloadable data. `ui` is deliberately excluded.
 const registry = {
@@ -17,7 +19,9 @@ const registry = {
   announcements,
   workSchedules,
   config,
-  journal
+  journal,
+  infra,
+  modelPool
 }
 
 export type StorePart = keyof typeof registry
@@ -49,4 +53,16 @@ export async function refreshLoaded(...parts: StorePart[]): Promise<void> {
   await Promise.all(targets.map((part) => registry[part].refresh()))
 }
 
-export { ui, rooms, records, schedule, staff, announcements, workSchedules, config, journal }
+export {
+  ui,
+  rooms,
+  records,
+  schedule,
+  staff,
+  announcements,
+  workSchedules,
+  config,
+  journal,
+  infra,
+  modelPool
+}

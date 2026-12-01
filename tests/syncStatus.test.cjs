@@ -9,7 +9,7 @@ const source = ts.transpileModule(readFileSync(`${__dirname}/../src/utils/Sync.t
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 }
 }).outputText
 
-function setup() {
+function setup(refreshCalls = []) {
   const requests = []
   const exports = {}
 
@@ -29,7 +29,12 @@ function setup() {
       if (name === './Auth' || name === '@/utils/Auth') {
         return { default: { isLogin: { value: true } } }
       }
-      if (name === '@/store') return { refreshLoaded: async () => {} }
+      if (name === '@/store')
+        return {
+          refreshLoaded: async (...parts) => {
+            refreshCalls.push(parts)
+          }
+        }
       if (name === './Api' || name === '@/utils/Api') {
         return {
           default: {
@@ -49,6 +54,31 @@ function setup() {
 }
 
 const settle = () => new Promise((resolve) => setImmediate(resolve))
+
+test('sync maps model and infra counters to their own stores', async () => {
+  const calls = []
+  const { sync, requests } = setup(calls)
+
+  // The first successful fetch only records the baseline.
+  let running = sync.fetch()
+  await settle()
+  requests.at(-1).resolve({ data: { record: 1 } })
+  await running
+  assert.deepEqual(calls, [])
+
+  // Only the changed group is refreshed, and only its store part.
+  running = sync.fetch()
+  await settle()
+  requests.at(-1).resolve({ data: { record: 1, model: 1 } })
+  await running
+  assert.deepEqual(calls, [['modelPool']])
+
+  running = sync.fetch()
+  await settle()
+  requests.at(-1).resolve({ data: { record: 1, model: 1, infra: 1 } })
+  await running
+  assert.deepEqual(calls, [['modelPool'], ['infra']])
+})
 
 test('sync connection status reflects backend polling outcomes', async () => {
   const { sync, requests } = setup()

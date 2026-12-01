@@ -247,6 +247,8 @@ namespace API {
     redis: InfraComponent
     rustfs: InfraComponent
     database_ready: boolean
+    // Server time of the probe that produced this report.
+    checked_at: string
   }
 
   // /api/admin/journal

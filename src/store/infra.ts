@@ -2,7 +2,7 @@ import { reactive } from 'vue'
 import Api from '@/utils/Api'
 import type API from './api'
 
-// A live snapshot of physical dependencies; the backend never caches it.
+// The backend now serves its last completed probe; reads never probe.
 const state = reactive({
   status: null as API.Infrastructure | null,
   updatedAt: null as Date | null,
@@ -15,7 +15,8 @@ const load = async () => {
   try {
     const res = await Api.get<API.Infrastructure>('/api/admin/infrastructure')
     state.status = res.data
-    state.updatedAt = new Date()
+    // The server owns the probe time so every tab shows the same value.
+    state.updatedAt = res.data.checked_at ? new Date(res.data.checked_at) : new Date()
     state.loaded = true
   } finally {
     state.loading = false
