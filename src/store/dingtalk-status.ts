@@ -29,6 +29,13 @@ const refresh = async () => {
   await load()
 }
 
+const testToken = async () => {
+  const res = await Api.post<API.DingTalkStatus>('/api/admin/dingtalk/status/token')
+  state.status = res.data
+  state.loaded = true
+  return res.data
+}
+
 const isLoaded = () => state.loaded
 
 export default {
@@ -36,5 +43,6 @@ export default {
   load,
   ensureLoaded,
   refresh,
+  testToken,
   isLoaded
 }
