@@ -8,6 +8,7 @@ export {}
 declare module 'vue' {
   export interface GlobalComponents {
     ChangeCampus: typeof import('./src/components/ChangeCampus.vue')['default']
+    DingTalkStatusPanel: typeof import('./src/components/DingTalkStatusPanel.vue')['default']
     FilterPanel: typeof import('./src/components/FilterPanel.vue')['default']
     FlexAside: typeof import('./src/components/FlexAside.vue')['default']
     HeaderBar: typeof import('./src/components/HeaderBar.vue')['default']
