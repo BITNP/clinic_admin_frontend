@@ -55,7 +55,7 @@ function setup(refreshCalls = []) {
 
 const settle = () => new Promise((resolve) => setImmediate(resolve))
 
-test('sync maps model and infra counters to their own stores', async () => {
+test('sync maps model, infra, and dingtalk counters to their own stores', async () => {
   const calls = []
   const { sync, requests } = setup(calls)
 
@@ -78,6 +78,12 @@ test('sync maps model and infra counters to their own stores', async () => {
   requests.at(-1).resolve({ data: { record: 1, model: 1, infra: 1 } })
   await running
   assert.deepEqual(calls, [['modelPool'], ['infra']])
+
+  running = sync.fetch()
+  await settle()
+  requests.at(-1).resolve({ data: { record: 1, model: 1, infra: 1, dingtalk: 1 } })
+  await running
+  assert.deepEqual(calls, [['modelPool'], ['infra'], ['dingtalkStatus']])
 })
 
 test('sync connection status reflects backend polling outcomes', async () => {

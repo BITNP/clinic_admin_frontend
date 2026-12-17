@@ -251,6 +251,21 @@ namespace API {
     checked_at: string
   }
 
+  // /api/admin/dingtalk/status
+  type DingTalkAttemptStatus = 'unknown' | 'success' | 'failed'
+
+  type DingTalkAttempt = {
+    status: DingTalkAttemptStatus
+    attempted_at: string | null
+    error?: string
+  }
+
+  type DingTalkStatus = {
+    enabled: boolean
+    token: DingTalkAttempt
+    message: DingTalkAttempt
+  }
+
   // /api/admin/journal
   type JournalActorType = 'staff' | 'customer' | 'system' | 'integration'
 

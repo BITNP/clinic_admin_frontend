@@ -8,6 +8,7 @@ import workSchedules from './work-schedules'
 import config from './config'
 import journal from './journal'
 import infra from './infra'
+import dingtalkStatus from './dingtalk-status'
 import modelPool from './model-pool'
 
 // Domain modules that own reloadable data. `ui` is deliberately excluded.
@@ -21,6 +22,7 @@ const registry = {
   config,
   journal,
   infra,
+  dingtalkStatus,
   modelPool
 }
 
@@ -64,5 +66,6 @@ export {
   config,
   journal,
   infra,
+  dingtalkStatus,
   modelPool
 }
